@@ -15,6 +15,12 @@ if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then usage; exit 0; fi
 (($# > 0)) || { usage; exit 2; }
 require_root
 check_platform
+
+# Refresh indexes once; child profile processes inherit this state.
+log "Refreshing APT package indexes once"
+apt-get update
+export APT_UPDATED=1
+
 declare -A seen=()
 for profile in "$@"; do
   case "$profile" in base|desktop|server|development|docker|security) ;; *) die "Unknown profile: $profile";; esac
