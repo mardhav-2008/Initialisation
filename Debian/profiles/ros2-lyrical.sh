@@ -62,7 +62,20 @@ sudo -u "${target_user}" -H bash -c '
 if [[ ! -f /etc/ros/rosdep/sources.list.d/20-default.list ]]; then
   rosdep init
 fi
-sudo -u "${target_user}" -H rosdep update
+# rosdep's index is hosted on GitHub; retry transient TLS/network failures
+# without forcing users to restart the entire source setup.
+rosdep_updated=0
+for attempt in 1 2 3; do
+  if sudo -u "${target_user}" -H rosdep update; then
+    rosdep_updated=1
+    break
+  fi
+  if [[ "${attempt}" -lt 3 ]]; then
+    log "rosdep update failed (attempt ${attempt}/3); retrying in 5 seconds."
+    sleep 5
+  fi
+done
+[[ "${rosdep_updated}" -eq 1 ]] || die "rosdep update failed after 3 attempts. Check connectivity to raw.githubusercontent.com and rerun this profile."
 
 install -d -o "${target_user}" -g "${target_group}" "${workspace}/src"
 # The workspace may already exist from an earlier root-run attempt. Normalize
