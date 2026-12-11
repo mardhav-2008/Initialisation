@@ -15,6 +15,12 @@ if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then usage; exit 0; fi
 (($# > 0)) || { usage; exit 2; }
 require_root
 check_platform
+
+# Perform one full system upgrade before installing any selected profile.
+log "Synchronizing repositories and upgrading the system once"
+pacman -Syu --noconfirm
+export PACMAN_UPDATED=1
+
 declare -A seen=()
 for profile in "$@"; do
   case "$profile" in base|desktop|server|development|docker|security) ;; *) die "Unknown profile: $profile";; esac
