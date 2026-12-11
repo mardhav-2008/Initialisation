@@ -46,12 +46,28 @@ install_packages \
   python3-numpy python3-yaml python3-lark python3-catkin-pkg \
   python3-rosdistro python3-rospkg
 
+# Debian 13's packaged Rust toolchain can be too old for Zenoh's Cargo
+# dependencies. Install/update stable Rust for the invoking user, not root.
+log "Installing the stable Rust toolchain for ${target_user} with rustup"
+sudo -u "${target_user}" -H bash -c '
+  set -Eeuo pipefail
+  mkdir -p "$HOME/.cache"
+  curl --fail --location --retry 3 --retry-all-errors \\
+    https://sh.rustup.rs -o "$HOME/.cache/rustup-init.sh"
+  sh "$HOME/.cache/rustup-init.sh" -y --profile minimal --default-toolchain stable
+  "$HOME/.cargo/bin/rustup" update stable
+  rm -f "$HOME/.cache/rustup-init.sh"
+'
+
 if [[ ! -f /etc/ros/rosdep/sources.list.d/20-default.list ]]; then
   rosdep init
 fi
 sudo -u "${target_user}" -H rosdep update
 
 install -d -o "${target_user}" -g "${target_group}" "${workspace}/src"
+# The workspace may already exist from an earlier root-run attempt. Normalize
+# ownership before any user-level vcs/colcon operation.
+chown -R "${target_user}:${target_group}" "${workspace}"
 if [[ ! -s "${workspace}/ros2.repos" ]]; then
   curl --fail --location --retry 3 "${manifest_url}" -o "${workspace}/ros2.repos"
   chown "${target_user}:${target_group}" "${workspace}/ros2.repos"
@@ -72,6 +88,7 @@ read -r -p "Compile the complete ROS 2 Lyrical workspace now? This can take a lo
 
 Dependencies are installed and sources are in ${workspace}.
 When ready, build as ${target_user}:
+  source "$HOME/.cargo/env"
   cd "${workspace}"
   colcon build --symlink-install --parallel-workers 2 --cmake-args -DCMAKE_BUILD_TYPE=Release
 
@@ -81,7 +98,7 @@ EOF
   exit 0
 }
 
-sudo -u "${target_user}" -H bash -c 'cd "$1" && colcon build --symlink-install --parallel-workers 2 --cmake-args -DCMAKE_BUILD_TYPE=Release' _ "${workspace}"
+sudo -u "${target_user}" -H bash -c 'source "$HOME/.cargo/env" && cd "$1" && colcon build --symlink-install --parallel-workers 2 --cmake-args -DCMAKE_BUILD_TYPE=Release' _ "${workspace}"
 
 cat <<EOF
 
