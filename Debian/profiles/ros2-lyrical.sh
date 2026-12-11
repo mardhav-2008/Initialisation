@@ -88,7 +88,7 @@ read -r -p "Compile the complete ROS 2 Lyrical workspace now? This can take a lo
 
 Dependencies are installed and sources are in ${workspace}.
 When ready, build as ${target_user}:
-  source "$HOME/.cargo/env"
+  source "${target_home}/.cargo/env"
   cd "${workspace}"
   colcon build --symlink-install --parallel-workers 2 --cmake-args -DCMAKE_BUILD_TYPE=Release
 
