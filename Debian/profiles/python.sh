@@ -13,7 +13,7 @@ install_packages \
   python3-pytest python3-yaml python3-serial python3-dateutil
 
 if [[ -n "${SUDO_USER:-}" && "${SUDO_USER}" != "root" ]] && id "${SUDO_USER}" >/dev/null 2>&1; then
-  if sudo -u "${SUDO_USER}" -H pipx list --short 2>/dev/null | grep -qx 'uv'; then
+  if sudo -u "${SUDO_USER}" -H pipx list --short 2>/dev/null | grep -qE '^uv([[:space:]]|$)'; then
     sudo -u "${SUDO_USER}" -H pipx upgrade uv
   else
     sudo -u "${SUDO_USER}" -H pipx install uv
