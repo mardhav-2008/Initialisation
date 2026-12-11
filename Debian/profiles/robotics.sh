@@ -16,7 +16,8 @@ install_packages \
   python3-colcon-parallel-executor python3-colcon-python-setup-py \
   python3-colcon-recursive-crawl python3-colcon-ros python3-colcon-test-result \
   python3-rosdep2 vcstool python3-catkin-pkg python3-rosdistro python3-rospkg \
-  python3-empy python3-lark python3-argcomplete \
+  python3-empy python3-lark python3-argcomplete python3-serial \
+  picocom minicom tio \
   python3-pytest-cov python3-pytest-mock \
   libeigen3-dev libasio-dev libtinyxml2-dev libconsole-bridge-dev \
   libboost-all-dev libpoco-dev libyaml-cpp-dev libopencv-dev \
@@ -29,7 +30,7 @@ cat <<'EOF'
 
 Robotics build tooling is installed:
   - colcon and its common Debian extensions, rosdep and vcstool
-  - Eigen, Boost, OpenCV, PCL, URDF, KDL and Qt development libraries
+  - Eigen, Boost, OpenCV, PCL, URDF, KDL, Qt and serial-device tooling
 
 This profile does not install a ROS distribution or Gazebo. Use the
 ros2-lyrical profile for the ROS 2 Lyrical source build on Debian 13.
