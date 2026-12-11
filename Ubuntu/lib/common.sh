@@ -9,7 +9,7 @@ check_platform() {
   # shellcheck disable=SC1091
   source /etc/os-release
   [[ "${ID:-}" == ubuntu ]] || die "Only Ubuntu is supported."
-  case "${VERSION_ID:-}" in 22.04|24.04|26.04) ;; *) die "Supported Ubuntu releases: 22.04, 24.04, 26.04."; ; esac
+  case "${VERSION_ID:-}" in 22.04|24.04|26.04) ;; *) die "Supported Ubuntu releases: 22.04, 24.04, 26.04.";; esac
 }
 apt_update() {
   if [[ "${APT_UPDATED}" -eq 0 ]]; then apt-get update; APT_UPDATED=1; fi
