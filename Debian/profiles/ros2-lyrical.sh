@@ -52,7 +52,7 @@ log "Installing the stable Rust toolchain for ${target_user} with rustup"
 sudo -u "${target_user}" -H bash -c '
   set -Eeuo pipefail
   mkdir -p "$HOME/.cache"
-  curl --fail --location --retry 3 --retry-all-errors \\
+  curl --fail --location --retry 3 --retry-all-errors \
     https://sh.rustup.rs -o "$HOME/.cache/rustup-init.sh"
   sh "$HOME/.cache/rustup-init.sh" -y --profile minimal --default-toolchain stable
   "$HOME/.cargo/bin/rustup" update stable
