@@ -10,6 +10,8 @@ Lyrical must be built from source there.
 ## Quick start
 
 ```bash
+sudo apt update
+sudo apt install -y git
 git clone https://github.com/mardhav-2008/Initialisation.git
 cd Initialisation
 sudo bash Debian/install.sh --help
