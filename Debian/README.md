@@ -30,6 +30,9 @@ sudo bash Debian/install.sh workstation ros2-lyrical
 The ROS profile checks the Debian release, installs build prerequisites,
 creates a user-owned source workspace, imports the official Lyrical source
 manifest, resolves dependencies, and asks before starting the lengthy build.
+Dependency installation runs as the invoking user so it shares that user's
+rosdep cache. Re-running the profile imports missing repositories without
+overwriting existing checkouts.
 
 ## Profiles
 
@@ -39,15 +42,16 @@ manifest, resolves dependencies, and asks before starting the lengthy build.
 | `desktop` | Common desktop applications; does not replace your desktop environment |
 | `development` | GCC/G++, Clang/LLVM, CMake, Ninja, Meson, GDB, LLDB, sanitizers/debugging utilities |
 | `python` | Python, venv, pipx, scientific stack, testing tools and Astral uv |
-| `robotics` | ROS workspace utilities, colcon, rosdep, vcstool, math/vision/serial dependencies |
-| `embedded` | ESP-IDF prerequisites, OpenOCD, DFU/AVR tools, serial terminals and USB utilities |
-| `docker` | Debian-packaged Docker Engine and Compose |
+| `robotics` | ROS workspace utilities, colcon, rosdep, vcstool, math/vision/serial dependencies and serial terminals |
+| `embedded` | ESP-IDF prerequisites, Python venv support, OpenOCD, DFU/AVR tools, serial terminals and USB utilities; adds the invoking user to dialout |
+| `docker` | Debian-packaged Docker Engine, CLI and Compose |
 | `ros2-lyrical` | ROS 2 Lyrical source build for Debian 13 (large download and compilation) |
-| `server` | Server administration and monitoring |
+| `server` | Server administration, monitoring and Fail2ban configured to read the systemd journal |
 | `security` | AppArmor, auditd and UFW tools; does not enable the firewall |
 
 Run individual profiles or combine them. `workstation` expands to
-`base desktop development python robotics embedded docker`.
+`base desktop development python robotics embedded docker`. APT indexes are
+refreshed once per installer invocation.
 
 ## Python and uv
 
@@ -63,10 +67,12 @@ source build; the ROS profile therefore does not add Ubuntu repositories or
 install Ubuntu binary packages on Debian. It uses the official
 `ros2/ros2` `lyrical` source manifest.
 
-The source build is substantial. Allow several GB of free space and plenty of
-time. The script asks for confirmation before compiling. For a production or
-team-wide ROS environment, use the same Debian release and keep the workspace
-manifest/revisions consistent across machines.
+The profile resolves dependencies as the invoking user and skips the known
+source-build keys `fastcdr`, `rti-connext-dds-7.7.0` and
+`urdfdom_headers`. The source build is substantial. Allow several GB of free
+space and plenty of time. The script asks for confirmation before compiling.
+For a production or team-wide ROS environment, use the same Debian release
+and keep the workspace manifest/revisions consistent across machines.
 
 ## Desktop behaviour and safety
 
@@ -77,6 +83,8 @@ manifest/revisions consistent across machines.
 - UFW is installed but not enabled and no firewall rules are changed.
 - Docker group membership is not changed automatically; membership is
   effectively root-equivalent.
+- The embedded profile adds the invoking user to `dialout`; log out and back
+  in for the group change to take effect.
 - No automatic reboot, disk partitioning, filesystem formatting or bootloader
   changes are performed.
 - Firmware packages are not silently enabled by rewriting APT sources.
