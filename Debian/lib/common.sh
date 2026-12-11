@@ -2,7 +2,7 @@
 set -Eeuo pipefail
 
 DEBIAN_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
-APT_UPDATED=0
+APT_UPDATED="${APT_UPDATED:-0}"
 
 log() { printf '\n[%s] %s\n' "$(date '+%H:%M:%S')" "$*"; }
 die() { printf 'Error: %s\n' "$*" >&2; exit 1; }
