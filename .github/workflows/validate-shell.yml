@@ -1,0 +1,27 @@
+name: Validate shell scripts
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  bash-syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Validate Bash syntax
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          mapfile -t scripts < <(find Debian Ubuntu Arch -type f -name '*.sh' -print)
+          if (("${#scripts[@]}" == 0)); then
+            echo "No shell scripts found."
+            exit 1
+          fi
+          for script in "${scripts[@]}"; do
+            echo "Checking ${script}"
+            bash -n "${script}"
+          done
