@@ -13,4 +13,4 @@ sudo bash Arch/install.sh base desktop development
 
 Profiles: `base`, `desktop`, `server`, `development`, `docker`, `security`.
 
-The installer uses pacman and targets Arch Linux. It does not install an AUR helper, configure a desktop environment, enable services, change firewall rules, or reboot automatically. Review scripts before running them.
+The installer uses pacman, performs one full system upgrade per invocation, then installs selected profiles without repeating full upgrades. It does not install an AUR helper, configure a desktop environment, enable services, change firewall rules, or reboot automatically. Review scripts before running them.
