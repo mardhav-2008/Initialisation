@@ -9,6 +9,16 @@ usage() {
   cat <<'EOF'
 Debian initialization
 
+Prerequisite:
+  Install Git yourself before cloning this repository:
+    sudo apt update
+    sudo apt install -y git
+
+Then clone the repository and run:
+  git clone https://github.com/mardhav-2008/Initialisation.git
+  cd Initialisation
+  sudo bash Debian/install.sh workstation
+
 Usage:
   sudo bash Debian/install.sh <profile> [profile ...]
 
@@ -44,6 +54,10 @@ if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
 fi
 
 (($# > 0)) || { usage; exit 2; }
+
+# Git is deliberately a manual bootstrap prerequisite: users install it,
+# clone this repository, and then run the initialization profiles.
+command -v git >/dev/null 2>&1 || die "Git is required to obtain this repository. Install it first with: sudo apt update && sudo apt install -y git"
 
 require_root
 check_platform
