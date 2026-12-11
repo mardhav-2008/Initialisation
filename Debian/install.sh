@@ -15,21 +15,26 @@ Usage:
 Profiles:
   base          Common system baseline and CLI utilities
   desktop       Desktop applications and workstation tools
-  server        Server administration and monitoring tools
-  development   Compilers, build tools, and language toolchains
+  development   C/C++ compilers, build systems, debuggers and analysis tools
+  python        Python development stack, scientific packages and uv
+  robotics      Robotics, simulation and ROS workspace tooling
+  embedded      ESP-IDF, serial, flashing and embedded-development prerequisites
   docker        Debian-packaged Docker Engine and Compose
+  ros2-lyrical   ROS 2 Lyrical source build on Debian 13 (large/long build)
+  workstation   base + desktop + development + python + robotics + embedded + docker
+  server        Server administration and monitoring tools
   security      Firewall and host-security utilities
 
 Examples:
-  sudo bash Debian/install.sh base desktop development
+  sudo bash Debian/install.sh workstation
+  sudo bash Debian/install.sh workstation ros2-lyrical
   sudo bash Debian/install.sh base server docker security
 
-Options:
-  -h, --help    Show this help
+ROS 2 Lyrical on Debian 13 is Tier 3 and must be built from source.
+The ROS profile downloads a large source workspace and asks before building.
 
 Supported systems: Debian 12 (Bookworm), Debian 13 (Trixie).
-Review the profile scripts before running them. No reboot or firewall
-rule changes are performed automatically.
+Review scripts before running them. No reboot or firewall rules are changed.
 EOF
 }
 
@@ -43,17 +48,27 @@ fi
 require_root
 check_platform
 
+# Expand the convenience profile without changing the independent profiles.
+profiles=()
+for requested in "$@"; do
+  if [[ "$requested" == "workstation" ]]; then
+    profiles+=(base desktop development python robotics embedded docker)
+  else
+    profiles+=("$requested")
+  fi
+done
+
 declare -A seen=()
-for profile in "$@"; do
+for profile in "${profiles[@]}"; do
   [[ -n "${seen[$profile]:-}" ]] && continue
   seen[$profile]=1
   case "$profile" in
-    base|desktop|server|development|docker|security) ;;
+    base|desktop|development|python|robotics|embedded|docker|ros2-lyrical|server|security) ;;
     *) die "Unknown profile: $profile (use --help to list profiles)." ;;
   esac
 done
 
-for profile in "$@"; do
+for profile in "${profiles[@]}"; do
   [[ "${seen[$profile]:-}" == "done" ]] && continue
   seen[$profile]=done
   log "Running profile: $profile"
