@@ -68,6 +68,11 @@ for profile in "${profiles[@]}"; do
   esac
 done
 
+# Export the flag so each profile's separate Bash process reuses this update.
+log "Refreshing APT package indexes once"
+apt-get update
+export APT_UPDATED=1
+
 for profile in "${profiles[@]}"; do
   [[ "${seen[$profile]:-}" == "done" ]] && continue
   seen[$profile]=done
