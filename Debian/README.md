@@ -69,10 +69,15 @@ source build; the ROS profile therefore does not add Ubuntu repositories or
 install Ubuntu binary packages on Debian. It uses the official
 `ros2/ros2` `lyrical` source manifest.
 
-The profile resolves dependencies as the invoking user and skips the known
-source-build keys `fastcdr`, `rti-connext-dds-7.7.0` and
-`urdfdom_headers`. The source build is substantial. Allow several GB of free
-space and plenty of time. The script asks for confirmation before compiling.
+The profile installs stable Rust with rustup for the invoking user (the
+Debian-packaged compiler may be too old for Zenoh's Cargo dependencies), then
+loads that user's Cargo environment for the build. It also normalizes ownership
+of an existing workspace before user-level operations and retries transient
+`rosdep update` network failures. Dependency resolution skips the known
+source-build keys `fastcdr`, `rti-connext-dds-7.7.0`, `urdfdom_headers`
+and the Debian vcstool mapping `python3-vcstool`. The source build is
+substantial. Allow several GB of free space and plenty of time. The script
+asks for confirmation before compiling.
 For a production or team-wide ROS environment, use the same Debian release
 and keep the workspace manifest/revisions consistent across machines.
 
