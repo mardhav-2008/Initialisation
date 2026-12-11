@@ -10,7 +10,12 @@ install_packages \
   git wget curl flex bison gperf cmake ninja-build ccache \
   libffi-dev libssl-dev dfu-util libusb-1.0-0-dev libudev-dev \
   openocd avrdude picocom minicom screen tio \
-  usbutils pciutils udev python3-serial
+  usbutils pciutils udev python3-serial python3-venv
+
+if [[ -n "${SUDO_USER:-}" && "${SUDO_USER}" != "root" ]] && id "${SUDO_USER}" >/dev/null 2>&1; then
+  usermod -aG dialout "${SUDO_USER}"
+  log "Added ${SUDO_USER} to dialout for serial-device access (log out and back in)."
+fi
 
 cat <<'EOF'
 
