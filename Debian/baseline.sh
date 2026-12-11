@@ -14,10 +14,10 @@ source /etc/os-release
 [[ "$ID" == debian ]] || die "This script supports Debian only."
 case "$VERSION_ID" in
   12|13) ;;
-  *) die "Supported versions: Debian 12 and 13 (detected \${VERSION_ID:-unknown})." ;;
+  *) die "Supported versions: Debian 12 and 13 (detected ${VERSION_ID:-unknown})." ;;
 esac
 
-if [[ -n "\${SSH_CONNECTION:-}" ]]; then
+if [[ -n "${SSH_CONNECTION:-}" ]]; then
   die "Run this locally, not over SSH: enabling NetworkManager can affect connectivity."
 fi
 
@@ -28,7 +28,7 @@ apt-get update
 
 # Prefer LightDM on a fresh/minimal install. If another display manager is
 # already installed, do not forcibly replace its selection.
-if ! dpkg-query -W -f='\${Status}' gdm3 sddm 2>/dev/null | grep -q "install ok installed"; then
+if ! dpkg-query -W -f='${Status}' gdm3 sddm 2>/dev/null | grep -q "install ok installed"; then
   printf '%s\n' "lightdm shared/default-x-display-manager select lightdm" | debconf-set-selections
 fi
 
@@ -55,9 +55,9 @@ for package in firmware-linux firmware-linux-nonfree firmware-misc-nonfree \
   fi
 done
 
-if (("\${#firmware_packages[@]}" > 0)); then
-  log "Installing available firmware packages: \${firmware_packages[*]}"
-  apt-get install -y --no-install-recommends "\${firmware_packages[@]}"
+if (("${#firmware_packages[@]}" > 0)); then
+  log "Installing available firmware packages: ${firmware_packages[*]}"
+  apt-get install -y --no-install-recommends "${firmware_packages[@]}"
   if command -v update-initramfs >/dev/null 2>&1; then
     update-initramfs -u
   fi
@@ -71,9 +71,9 @@ EOF
 fi
 
 # Give the invoking sudo user normal sudo access if they are not already in it.
-if [[ -n "\${SUDO_USER:-}" && "\${SUDO_USER}" != root ]] && id "$SUDO_USER" >/dev/null 2>&1; then
+if [[ -n "${SUDO_USER:-}" && "${SUDO_USER}" != root ]] && id "$SUDO_USER" >/dev/null 2>&1; then
   usermod -aG sudo "$SUDO_USER"
-  log "Ensured \${SUDO_USER} is in the sudo group (takes effect after logging in again)."
+  log "Ensured ${SUDO_USER} is in the sudo group (takes effect after logging in again)."
 fi
 
 log "Enabling baseline services"
