@@ -42,7 +42,7 @@ install_packages \
   python3-colcon-package-information python3-colcon-package-selection \
   python3-colcon-parallel-executor python3-colcon-python-setup-py \
   python3-colcon-recursive-crawl python3-colcon-ros python3-colcon-test-result \
-  python3-rosdep2 vcstool python3-argcomplete python3-empy \
+  python3-rosdep2 vcstool python3-vcstools python3-argcomplete python3-empy \
   python3-numpy python3-yaml python3-lark python3-catkin-pkg \
   python3-rosdistro python3-rospkg
 
@@ -64,7 +64,7 @@ log "Resolving ROS 2 Lyrical dependencies with the invoking user's rosdep cache"
 sudo -u "${target_user}" -H rosdep install \
   --from-paths "${workspace}/src" \
   --ignore-src --rosdistro lyrical -y \
-  --skip-keys "fastcdr rti-connext-dds-7.7.0 urdfdom_headers"
+  --skip-keys "fastcdr rti-connext-dds-7.7.0 urdfdom_headers python3-vcstool"
 
 read -r -p "Compile the complete ROS 2 Lyrical workspace now? This can take a long time. [y/N] " build_answer
 [[ "${build_answer}" =~ ^[Yy]$ ]] || {
