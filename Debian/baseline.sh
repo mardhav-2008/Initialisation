@@ -39,7 +39,8 @@ apt-get install -y --no-install-recommends \
   nano vim tmux tree rsync unzip zip p7zip-full \
   pciutils usbutils lshw ethtool dnsutils iproute2 \
   network-manager network-manager-gnome \
-  xfce4 xfce4-goodies lightdm lightdm-gtk-greeter \
+  xserver-xorg xfce4 xfce4-goodies lightdm lightdm-gtk-greeter \
+  gvfs gvfs-backends udisks2 \
   pipewire-audio wireplumber pipewire-pulse pavucontrol \
   bluez blueman \
   fonts-dejavu-core fonts-noto-core fonts-noto-color-emoji
