@@ -20,13 +20,9 @@ cat <<EOF
 ROS 2 Lyrical on Debian 13 (Trixie)
 
 Debian 13 is a Tier 3 ROS Lyrical platform. The supported path is a source
-build, not Ubuntu binary packages. This profile will:
-  1. Install source-build tooling and ROS dependency tools.
-  2. Download the official Lyrical source manifest.
-  3. Import the ROS source repositories into:
-     ${workspace}
-  4. Resolve dependencies with rosdep.
-  5. Ask before compiling the full source workspace.
+build, not Ubuntu binary packages. This profile installs build tooling,
+downloads the official Lyrical source manifest, imports repositories, resolves
+dependencies and asks before compiling.
 
 The source checkout and build are large and can take a long time. Keep several
 GB of free disk space (more is better). Build parallelism is limited to two
@@ -61,15 +57,14 @@ if [[ ! -s "${workspace}/ros2.repos" ]]; then
   chown "${target_user}:${target_group}" "${workspace}/ros2.repos"
 fi
 
-if [[ -z "$(find "${workspace}/src" -mindepth 1 -maxdepth 1 -print -quit)" ]]; then
-  sudo -u "${target_user}" -H vcs import "${workspace}/src" < "${workspace}/ros2.repos"
-else
-  log "Source directory is not empty; leaving existing repositories untouched."
-  log "If this is an existing checkout, update it manually with vcstool."
-fi
+# Re-running import fills in missing repositories without replacing existing checkouts.
+sudo -u "${target_user}" -H vcs import --skip-existing "${workspace}/src" < "${workspace}/ros2.repos"
 
-log "Resolving ROS 2 Lyrical dependencies with rosdep"
-rosdep install --from-paths "${workspace}/src" --ignore-src --rosdistro lyrical -y
+log "Resolving ROS 2 Lyrical dependencies with the invoking user's rosdep cache"
+sudo -u "${target_user}" -H rosdep install \
+  --from-paths "${workspace}/src" \
+  --ignore-src --rosdistro lyrical -y \
+  --skip-keys "fastcdr rti-connext-dds-7.7.0 urdfdom_headers"
 
 read -r -p "Compile the complete ROS 2 Lyrical workspace now? This can take a long time. [y/N] " build_answer
 [[ "${build_answer}" =~ ^[Yy]$ ]] || {
