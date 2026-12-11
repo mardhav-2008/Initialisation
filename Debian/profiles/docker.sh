@@ -6,9 +6,13 @@ source "${SCRIPT_DIR}/../lib/common.sh"
 require_root
 check_platform
 
-# Uses Debian's packaged engine and Compose v1 package. This avoids adding
-# third-party APT repositories or importing external signing keys.
-install_packages docker.io docker-compose
+# Debian 13 splits the CLI into docker-cli; Debian 12's docker.io package
+# provides the CLI itself.
+if [[ "${VERSION_ID}" == "13" ]]; then
+  install_packages docker.io docker-cli docker-compose
+else
+  install_packages docker.io docker-compose
+fi
 
 cat <<'EOF'
 
